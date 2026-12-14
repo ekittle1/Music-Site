@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 30 from 2026 — Evan Kittle</title>
+<link rel="preload" href="../assets/fonts/Combine.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="../assets/photos/amanda-evans-C3wK1MSXDsc.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/kit.css">
+<link rel="stylesheet" href="style.css">
+<script src="../data/songs.js"></script>
+<script src="../assets/js/site.js"></script>
+</head>
+<body>
+<header class="hdr">
+  <a class="mark" href="index.html">Evan Kittle</a>
+  <nav id="nav" aria-label="Main"></nav>
+  <button class="menu-btn" data-menu-toggle aria-expanded="false">Menu</button>
+</header>
+
+<main>
+  <section class="hero" aria-label="Introduction">
+    <picture>
+      <source type="image/webp" srcset="../assets/photos/amanda-evans-C3wK1MSXDsc.webp">
+      <img src="../assets/photos/amanda-evans-C3wK1MSXDsc.jpg" alt="Green forest smeared sideways by a moving camera" fetchpriority="high">
+    </picture>
+    <div class="t">
+      <h1 data-reveal>Top 30 from 2026</h1>
+      <p data-reveal style="--i:1">Thirty songs, one spread each. Press play and keep reading. <a href="#music">Begin</a></p>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <span class="label">About</span>
+    <p data-reveal id="about-text"></p>
+  </section>
+
+  <section id="music" aria-label="Songs"></section>
+
+  <section class="statement" id="statement" aria-label="Statement"></section>
+  <footer class="ftr" id="ftr"></footer>
+</main>
+
+<nav class="toc" id="toc" aria-label="Contents"></nav>
+
+<div class="np card" id="np" aria-label="Now playing">
+  <div class="bar label"><span>Now playing</span><span id="np-n"></span></div>
+  <div class="frame"><div id="yt"></div></div>
+  <div class="t"><span id="np-title"></span><span class="muted" id="np-by"></span></div>
+  <div class="c"><button data-music="prev">Prev</button><button data-music="toggle" id="pp">Pause</button><button data-music="next">Next</button></div>
+</div>
+
+<script>
+(() => {
+  const { songs, esc, pad } = Site;
+  Site.fill();
+
+  document.getElementById("music").innerHTML = songs.map((s) => `
+    <article class="spread" id="${s.slug}" data-slug="${s.slug}">
+      <div class="page-img">
+        <div class="cover" data-reveal-img>${Site.cover(s, { sizes: "(min-width: 900px) 45vw, 100vw" })}</div>
+        <span class="folio label">${pad(s.n)} / ${pad(songs.length)}</span>
+      </div>
+      <div class="page-txt">
+        <div class="num" aria-hidden="true">${pad(s.n)}</div>
+        <div>
+          <h2 data-reveal>${esc(s.title)}</h2>
+          <p class="by" data-reveal style="--i:1">${Site.byline(s)}${s.year ? " · " + s.year : ""}</p>
+          <div class="body" data-reveal style="--i:2">${Site.paragraphs(s)}</div>
+          <div class="acts">${Site.playBtn(s, "tlink")}<a class="tlink" href="song.html?s=${s.slug}">Read alone</a></div>
+        </div>
+      </div>
+    </article>`).join("");
+
+  const toc = document.getElementById("toc");
+  toc.innerHTML = songs.map((s) => `<a href="#${s.slug}" title="${esc(s.title)}">${pad(s.n)}</a>`).join("");
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    toc.querySelectorAll("a").forEach((a) => a.classList.toggle("on", a.hash === "#" + e.target.id));
+  }), { rootMargin: "-50% 0px -50% 0px" });
+  document.querySelectorAll(".spread").forEach((el) => io.observe(el));
+})();
+</script>
+</body>
+</html>

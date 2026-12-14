@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 30 from 2026 — Evan Kittle</title>
+<link rel="preload" href="../assets/fonts/Combine.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/kit.css">
+<link rel="stylesheet" href="style.css">
+<script src="../data/songs.js"></script>
+<script src="../assets/js/site.js"></script>
+</head>
+<body>
+<header class="hdr">
+  <a class="mark" href="index.html">Evan Kittle</a>
+  <nav id="nav" aria-label="Main"></nav>
+  <button class="menu-btn" data-menu-toggle aria-expanded="false">Menu</button>
+</header>
+
+<main>
+  <section class="mast" id="about">
+    <div class="dateline label"><span>Vol. 1</span><span>Berkeley, California</span><span>Year-end edition, 2026</span></div>
+    <h1 data-reveal>Top 30 from 2026</h1>
+    <div class="lede">
+      <p data-reveal style="--i:1">A year of music, in thirty songs.</p>
+      <p data-reveal style="--i:2" id="about-text"></p>
+    </div>
+  </section>
+
+  <section class="paper" id="music" aria-label="Songs"></section>
+
+  <section class="statement" id="statement" aria-label="Statement"></section>
+  <footer class="ftr" id="ftr"></footer>
+</main>
+
+<div class="np card" id="np" aria-label="Now playing">
+  <div class="bar label"><span>Now playing</span><span id="np-n"></span></div>
+  <div class="frame"><div id="yt"></div></div>
+  <div class="t"><span id="np-title"></span><span class="muted" id="np-by"></span></div>
+  <div class="c"><button data-music="prev">Prev</button><button data-music="toggle" id="pp">Pause</button><button data-music="next">Next</button></div>
+</div>
+
+<script>
+(() => {
+  const { songs, esc, pad } = Site;
+  Site.fill();
+
+  const meta = (s) => `${Site.byline(s)}${s.year ? " · " + s.year : ""}`;
+  const acts = (s) => `<div class="acts">${Site.playBtn(s, "tlink")}<a class="tlink" href="song.html?s=${s.slug}">Read alone</a></div>`;
+  const feature = (s) => `
+    <article class="feature" id="${s.slug}">
+      <div class="cover" data-reveal-img>${Site.cover(s, { sizes: "(min-width: 900px) 50vw, 100vw" })}</div>
+      <div class="txt">
+        <span class="kick label">No. ${pad(s.n)} — Feature</span>
+        <h2 data-reveal>${esc(s.title)}</h2>
+        <p class="by">${meta(s)}</p>
+        <div class="body" data-reveal style="--i:1">${Site.paragraphs(s)}</div>
+        ${acts(s)}
+      </div>
+    </article>`;
+  const story = (s) => `
+    <article class="story" id="${s.slug}">
+      <div class="kick label"><span>No. ${pad(s.n)}</span><span>${s.year}</span></div>
+      <h2>${esc(s.title)}</h2>
+      <p class="by">${esc(s.artist)}${s.album ? " · " + esc(s.album) : ""}</p>
+      <div class="cover" data-reveal-img>${Site.cover(s, { sizes: "(min-width: 1100px) 30vw, (min-width: 650px) 45vw, 100vw" })}</div>
+      <div class="body">${Site.paragraphs(s)}</div>
+      ${acts(s)}
+    </article>`;
+
+  // Every fifth song (1, 6, 11, …) is a full-width feature; the ones between flow through three columns.
+  let html = "";
+  for (let i = 0; i < songs.length; i += 5) {
+    html += feature(songs[i]);
+    const rest = songs.slice(i + 1, i + 5);
+    if (rest.length) html += `<div class="cols3">${rest.map(story).join("")}</div>`;
+  }
+  document.getElementById("music").innerHTML = html;
+})();
+</script>
+</body>
+</html>

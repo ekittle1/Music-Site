@@ -1,0 +1,77 @@
+/* Parts shared by the round-2 drafts. Each draft sets the tokens (--bg, --fg, --f-display, --f-text, --accent-*) and its own layout. */
+body { font-family: var(--f-text); }
+
+/* Header: fixed, text-only, readable over anything */
+.hdr { position: fixed; top: 0; left: 0; right: 0; z-index: 40; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--margin); mix-blend-mode: difference; color: #fff; font-size: 14px; }
+.hdr a, .hdr button { text-decoration: none; }
+.hdr .mark { font-family: var(--f-display); font-size: 16px; }
+.hdr nav { display: flex; gap: var(--s4); }
+.hdr .menu-btn { display: none; }
+@media (max-width: 699px) {
+  .hdr nav { display: none; }
+  .hdr .menu-btn { display: block; }
+  .menu-open .hdr nav { display: flex; flex-direction: column; position: absolute; top: 56px; right: var(--margin); gap: var(--s2); text-align: right; font-size: var(--h1); }
+}
+
+/* Buttons */
+.btn { display: block; text-align: center; border: 1px solid var(--fg); padding: 12px; text-decoration: none; font-size: var(--caption); width: 100%; }
+.btn:hover { background: var(--fg); color: var(--bg); opacity: 1; }
+.btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.tlink { text-decoration: underline; text-underline-offset: 3px; font-size: var(--caption); }
+.badge { display: inline-block; background: var(--accent-bg); color: var(--accent-fg); font-size: var(--label); letter-spacing: 0.05em; text-transform: uppercase; padding: 1px 4px; }
+
+/* Marquee (artists) */
+.marquee { overflow: hidden; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: var(--s2) 0; font-size: var(--caption); white-space: nowrap; }
+.marquee .track { display: inline-flex; gap: var(--s5); padding-right: var(--s5); animation: marquee 60s linear infinite; }
+.marquee:hover .track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* Now playing: bottom bar (default) */
+.np { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: 192px 1fr auto; gap: var(--s3); align-items: center; padding: var(--s2) var(--margin); background: var(--bg); border-top: 1px solid var(--rule); transform: translateY(100%); transition: transform 400ms var(--ease), background-color 400ms var(--ease); }
+.np.on { transform: none; }
+.np .frame { aspect-ratio: 16 / 9; background: #000; }
+.np .frame iframe, .np #yt { width: 100%; height: 100%; display: block; border: 0; }
+.np .t { font-size: var(--caption); line-height: 1.3; min-width: 0; }
+.np .t > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.np .t .badge { margin-bottom: 4px; }
+.np .t .muted { color: var(--muted); }
+.np .c { display: flex; gap: var(--s4); font-size: var(--caption); }
+@media (max-width: 699px) { .np { grid-template-columns: 128px 1fr; } .np .c { grid-column: 1 / -1; justify-content: space-between; } }
+
+/* Now playing: floating card variant */
+.np.card { left: auto; right: var(--margin); bottom: var(--margin); width: 320px; display: block; padding: 0; border: 1px solid var(--fg); transform: translateY(calc(100% + 32px)); }
+.np.card.on { transform: none; }
+.np.card .bar { display: flex; justify-content: space-between; background: var(--accent-bg); color: var(--accent-fg); padding: 4px 8px; }
+.np.card .t { padding: var(--s2) var(--s2) 0; }
+.np.card .c { justify-content: space-between; padding: var(--s2); }
+@media (max-width: 699px) { .np.card { left: var(--margin); width: auto; } }
+
+/* Statement + footer */
+.statement { padding: var(--s7) var(--margin); border-top: 1px solid var(--rule); font-family: var(--f-display); font-size: clamp(44px, 8vw, 128px); line-height: 0.9; }
+.statement span { display: block; }
+.ftr { border-top: 1px solid var(--rule); padding: var(--s4) var(--margin) 0; overflow: hidden; }
+.ftr .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gutter); font-size: var(--caption); }
+.ftr .cols div { display: flex; gap: var(--s3); }
+.ftr .cols .label { color: var(--muted); padding-top: 2px; min-width: 7ch; }
+.ftr .cols div:last-child { justify-content: flex-end; }
+.ftr .word { font-family: var(--f-display); font-size: clamp(56px, 13vw, 260px); line-height: 0.82; white-space: nowrap; margin-top: var(--s6); padding-bottom: 120px; }
+@media (max-width: 699px) { .ftr .cols { grid-template-columns: 1fr 1fr; row-gap: var(--s3); } }
+
+/* Song page */
+.song-hero { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); padding: 96px var(--margin) 0; }
+.song-hero .cover { grid-column: 1 / span 6; }
+.song-hero .side { grid-column: 8 / span 5; display: flex; flex-direction: column; }
+.song-hero h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(44px, 6vw, 104px); line-height: 0.9; }
+.metarow { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gutter); margin-top: var(--s5); padding: var(--s2) 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: var(--caption); }
+.metarow .label { display: block; color: var(--muted); }
+.song-hero .body { margin-top: var(--s5); max-width: 60ch; }
+.song-hero .body p + p { margin-top: var(--s3); }
+.song-hero .player { margin-top: var(--s5); }
+.song-hero .player .frame { aspect-ratio: 16/9; background: var(--surface); }
+.song-hero .player .frame iframe, .song-hero #yt { width: 100%; height: 100%; display: block; border: 0; }
+.song-hero .player .empty { height: 100%; display: flex; align-items: center; justify-content: center; font-size: var(--caption); }
+.song-hero .player .empty button, .song-hero .player .empty a { border: 1px solid var(--fg); padding: 12px 48px; text-decoration: none; }
+.nextlink { display: block; margin-top: var(--s7); padding: var(--s4) var(--margin) var(--s6); border-top: 1px solid var(--rule); text-decoration: none; }
+.nextlink .label { color: var(--muted); }
+.nextlink span:last-child { display: block; font-family: var(--f-display); font-size: clamp(44px, 8vw, 128px); line-height: 0.9; margin-top: var(--s3); }
+@media (max-width: 899px) { .song-hero .cover, .song-hero .side { grid-column: 1 / -1; } .song-hero .side { margin-top: var(--s4); } .metarow { grid-template-columns: 1fr 1fr; } }

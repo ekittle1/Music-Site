@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-shift="accent" data-default-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 30 from 2026 — Evan Kittle</title>
+<link rel="preload" href="../assets/fonts/Brassia-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/kit.css">
+<link rel="stylesheet" href="style.css">
+<script src="../data/songs.js"></script>
+<script src="../assets/js/site.js"></script>
+</head>
+<body>
+<header class="hdr">
+  <a class="mark" href="index.html">Evan Kittle</a>
+  <nav id="nav" aria-label="Main"></nav>
+  <button class="menu-btn" data-menu-toggle aria-expanded="false">Menu</button>
+</header>
+
+<main>
+  <section class="hero" id="about">
+    <h1 data-reveal><span>Top 30</span><span>from 2026</span></h1>
+    <div class="row">
+      <p data-reveal style="--i:1">A year of music, in thirty songs.</p>
+      <p data-reveal style="--i:2" id="about-text"></p>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="track" id="marquee"></div></div>
+
+  <section id="music" aria-label="Songs">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="index" id="t-index">Index</button>
+      <button role="tab" aria-selected="false" aria-controls="covers" id="t-covers">Covers</button>
+    </div>
+    <div class="index" id="index" role="tabpanel" aria-labelledby="t-index">
+      <div class="row-h label"><span>No.</span><span>Title</span><span>Artist</span><span>Album</span><span style="text-align:right">Year</span></div>
+      <div id="rows"></div>
+    </div>
+    <div class="covers" id="covers" role="tabpanel" aria-labelledby="t-covers" hidden></div>
+  </section>
+
+  <section class="statement" id="statement" aria-label="Statement"></section>
+</main>
+<footer class="ftr" id="ftr"></footer>
+
+<div class="peek cover" id="peek" aria-hidden="true"></div>
+
+<div class="np" id="np" aria-label="Now playing">
+  <div class="frame"><div id="yt"></div></div>
+  <div class="t"><span><span class="badge">Now playing</span></span><span id="np-title"></span><span class="muted" id="np-by"></span></div>
+  <div class="c"><button data-music="prev">Prev</button><button data-music="toggle" id="pp">Pause</button><button data-music="next">Next</button></div>
+</div>
+
+<script>
+(() => {
+  const { songs, esc, pad, bySlug } = Site;
+  Site.fill();
+
+  const rows = document.getElementById("rows");
+  rows.innerHTML = songs.map((s) => `
+    <div class="item" id="${s.slug}">
+      <button class="rowbtn" data-row="${s.slug}" aria-expanded="false">
+        <span class="n">${pad(s.n)}</span><span class="ti">${esc(s.title)}</span><span class="ar">${esc(s.artist)}</span><span class="al">${esc(s.album)}</span><span class="y">${s.year}</span>
+      </button>
+    </div>`).join("");
+
+  function openRow(slug, scroll) {
+    const item = document.getElementById(slug);
+    const was = item.querySelector(".open");
+    rows.querySelectorAll(".open").forEach((o) => o.remove());
+    rows.querySelectorAll(".rowbtn").forEach((b) => b.setAttribute("aria-expanded", "false"));
+    if (was) return;
+    const s = bySlug[slug];
+    item.querySelector(".rowbtn").setAttribute("aria-expanded", "true");
+    item.insertAdjacentHTML("beforeend", `
+      <div class="open">
+        <div class="cover">${Site.cover(s, { sizes: "33vw", eager: true })}</div>
+        <div class="txt">
+          <div class="body">${Site.paragraphs(s)}</div>
+          <div class="acts">${Site.playBtn(s, "tlink")}<a class="tlink" href="song.html?s=${s.slug}">Read alone</a></div>
+        </div>
+      </div>`);
+    if (scroll) item.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (Music.current) Music._emit();
+  }
+  rows.addEventListener("click", (e) => { const b = e.target.closest("[data-row]"); if (b) openRow(b.dataset.row); });
+
+  // Cover follows the cursor over the index
+  const peek = document.getElementById("peek");
+  let peekSlug = null;
+  rows.addEventListener("pointermove", (e) => {
+    const b = e.target.closest("[data-row]");
+    if (!b || b.getAttribute("aria-expanded") === "true") { peek.classList.remove("on"); return; }
+    if (peekSlug !== b.dataset.row) { peekSlug = b.dataset.row; peek.innerHTML = Site.cover(bySlug[peekSlug], { sizes: "240px", eager: true }); }
+    peek.style.transform = `translate(${e.clientX + 24}px, ${e.clientY - 120}px)`;
+    peek.classList.add("on");
+  });
+  rows.addEventListener("pointerleave", () => peek.classList.remove("on"));
+
+  // Covers tab
+  const covers = document.getElementById("covers");
+  covers.innerHTML = songs.map((s) => `
+    <button data-jump="${s.slug}">
+      <div class="cover">${Site.cover(s, { sizes: "(min-width: 900px) 20vw, 50vw" })}</div>
+      <div class="cap">${pad(s.n)} ${esc(s.title)}<br><span>${esc(s.artist)}</span></div>
+    </button>`).join("");
+  const tabs = { index: document.getElementById("t-index"), covers: document.getElementById("t-covers") };
+  function tab(name) {
+    peek.classList.remove("on");
+    for (const k in tabs) { tabs[k].setAttribute("aria-selected", k === name); document.getElementById(k).hidden = k !== name; }
+  }
+  tabs.index.onclick = () => tab("index");
+  tabs.covers.onclick = () => tab("covers");
+  covers.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-jump]"); if (!b) return;
+    tab("index"); openRow(b.dataset.jump, true);
+  });
+
+  new IntersectionObserver(([e]) => { document.documentElement.dataset.shift = e.isIntersecting ? "accent" : ""; }, { threshold: 0.35 })
+    .observe(document.getElementById("about"));
+})();
+</script>
+</body>
+</html>

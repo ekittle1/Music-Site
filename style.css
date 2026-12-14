@@ -1,0 +1,92 @@
+/* Crate × Zine. a full-bleed photo opening laid out like Zine A (title bottom-left, one line beside it),
+   Zine A's About, Combine headings, paper palette, floating player; Crate's marquee and cover grid that opens in place. */
+:root {
+  --bg: #f8eadc; --fg: #09251c; --muted: #5c5044; --rule: rgba(9,37,28,0.18); --surface: #efdcc6;
+  --accent-bg: #ff9808; --accent-fg: #09251c;
+  --f-display: "Combine", serif; --f-text: "Nyght Serif", Georgia, serif;
+  /* Reading sizes: a step up from the shared scale, and Medium weight, for legibility */
+  --body: 18px; --caption: 15px; --label: 12px;
+}
+[data-theme="dark"] { --bg: #000; --fg: #f8eadc; --muted: #a59b90; --rule: rgba(248,234,220,0.16); --surface: #171717; }
+html[data-shift="accent"] body { --bg: var(--accent-bg); --fg: var(--accent-fg); --muted: #3d2a10; --rule: rgba(9,37,28,0.24); }
+body { font-size: var(--body); font-weight: 500; }
+.hdr .mark { font-size: 20px; }
+
+/* Opening: full-bleed photo, Zine A's layout */
+.hero { --fade: 45svh; position: relative; height: calc(100svh + var(--fade)); min-height: 720px; color: #fff; }
+/* The photo runs past the first screen and fades into the page colour, so the About section arrives softly */
+.hero picture { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - var(--fade) - 8svh), transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - var(--fade) - 8svh), transparent 100%); }
+.hero img { width: 100%; height: 100%; object-fit: cover; }
+.hero .t { position: absolute; left: var(--margin); right: var(--margin); bottom: calc(var(--fade) + var(--s4)); display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); align-items: end; }
+.hero h1 { grid-column: 1 / span 9; font-family: var(--f-display); font-weight: 400; font-size: clamp(64px, 11vw, 220px); line-height: 0.82; letter-spacing: -0.02em; }
+.hero p { grid-column: 10 / span 3; font-size: 19px; line-height: 1.35; max-width: 32ch; }
+@media (max-width: 899px) { .hero h1, .hero p { grid-column: 1 / -1; } .hero p { margin-top: var(--s3); } }
+
+/* About, as in Zine A */
+.about { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); align-content: center; padding: 128px var(--margin) 80px; }
+.about .label { grid-column: 1 / span 2; color: var(--muted); padding-top: 10px; }
+.about p:last-child { grid-column: 3 / span 8; font-size: clamp(26px, 2.8vw, 40px); line-height: 1.2; letter-spacing: -0.02em; }
+@media (max-width: 899px) { .about .label, .about p:last-child { grid-column: 1 / -1; } }
+
+/* Grid of covers */
+.grid-head { display: flex; justify-content: space-between; align-items: baseline; padding: var(--s6) var(--margin) var(--s4); }
+.grid-head h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(36px, 4vw, 56px); line-height: 0.9; }
+.grid-head .muted { color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s5) var(--gutter); padding: 0 var(--margin) var(--s7); }
+@media (max-width: 1099px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 699px) { .grid { grid-template-columns: repeat(2, 1fr); gap: var(--s4) var(--gutter); } }
+.tile { text-align: left; display: block; width: 100%; cursor: default; }
+.tile:hover { opacity: 1; }
+.tile .cover { border-radius: 2px; }
+.tile .cover img { transition: transform 600ms var(--ease), opacity 800ms var(--ease); }
+.tile:hover .cover img { transform: scale(1.02); }
+.tile .cap { display: grid; grid-template-columns: 3ch 1fr; gap: var(--s2); padding-top: var(--s2); font-size: var(--caption); line-height: 1.35; }
+.tile .cap .n, .tile .cap .a { color: var(--muted); }
+.tile .cap .a { display: block; }
+.tile[aria-expanded="true"] .cover { outline: 1px solid var(--fg); outline-offset: 4px; }
+
+/* In-place spread (Zine layout inside the Crate grid) */
+.spread { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); padding: var(--s5) 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); align-items: start; }
+.spread .cover { grid-column: 1 / span 6; border-radius: 2px; }
+.spread .txt { grid-column: 8 / span 5; }
+.spread.flip .cover { grid-column: 7 / span 6; grid-row: 1; }
+.spread.flip .txt { grid-column: 1 / span 5; grid-row: 1; }
+.spread .top { display: flex; justify-content: space-between; align-items: start; }
+.spread .num { font-family: var(--f-display); font-size: clamp(72px, 9vw, 150px); line-height: 0.8; }
+.spread .top button { font-size: var(--caption); text-decoration: underline; text-underline-offset: 3px; }
+.spread h3 { font-family: var(--f-display); font-weight: 400; font-size: clamp(40px, 4.4vw, 68px); line-height: 0.9; margin-top: var(--s4); }
+.spread .by { color: var(--muted); font-size: var(--caption); margin-top: var(--s2); }
+.spread .body { margin-top: var(--s4); max-width: 60ch; line-height: 1.55; }
+.spread .body p + p { margin-top: var(--s3); }
+.spread .acts { display: flex; gap: var(--s4); margin-top: var(--s4); }
+@media (max-width: 899px) { .spread .cover, .spread .txt, .spread.flip .cover, .spread.flip .txt { grid-column: 1 / -1; grid-row: auto; } .spread .txt { margin-top: var(--s3); } }
+
+.statement span:nth-child(2) { padding-left: 1.5em; }
+.statement span:nth-child(3) { padding-left: 3em; }
+
+/* Legibility: labels, captions and song details in the same Medium weight */
+.label, .tile .cap, .spread .by, .np .t, .ftr .cols, .metarow { font-weight: 500; }
+.song-hero .body { font-size: var(--body); line-height: 1.55; }
+
+/* Header: solid black text (white in dark mode), larger menu links */
+.hdr { mix-blend-mode: normal; color: #000; }
+[data-theme="dark"] .hdr { color: #fff; }
+.hdr nav { font-size: 20px; gap: var(--s5); }
+.hdr .menu-btn { font-size: 20px; }
+
+/* Player: close (stops the song) */
+.np.card .bar { align-items: center; }
+.np.card .bar #np-n { margin-left: var(--s2); }
+.np-close { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -6px -6px -6px 0; color: inherit; }
+.np-close:hover { opacity: 0.6; }
+
+/* Song numbers in the orange accent */
+.tile .cap .n, .spread .num { color: var(--accent-bg); }
+
+/* When YouTube refuses to play a song here */
+.np-alt { display: none; padding: var(--s2) var(--s2) 0; font-size: var(--caption); line-height: 1.35; }
+.np.blocked .np-alt { display: block; }
+.np-alt span { color: var(--muted); }
+
+/* Cover captions (title + artist) a step larger */
+.tile .cap { font-size: 17px; line-height: 1.3; }

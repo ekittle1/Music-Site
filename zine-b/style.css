@@ -1,0 +1,48 @@
+/* Zine B — Broadsheet. A newspaper of songs: masthead, ruled columns, every fifth song a feature. Ochre palette. */
+:root {
+  --bg: #f5efe3; --fg: #23261a; --muted: #625d4a; --rule: rgba(35,38,26,0.22); --surface: #e5dac2;
+  --accent-bg: #b8892d; --accent-fg: #1c1a10;
+  --f-display: "Combine", serif; --f-text: "Prociono", Georgia, serif;
+}
+[data-theme="dark"] { --bg: #1d1f15; --fg: #f5efe3; --muted: #b3ab92; --rule: rgba(245,239,227,0.2); --surface: #2c2f21; }
+body { font-size: 15px; }
+
+/* Masthead */
+.mast { padding: 72px var(--margin) 0; }
+.mast .dateline { display: grid; grid-template-columns: 1fr auto 1fr; padding: var(--s2) 0; border-top: 1px solid var(--fg); border-bottom: 1px solid var(--rule); }
+.mast .dateline span:nth-child(2) { text-align: center; }
+.mast .dateline span:last-child { text-align: right; }
+.mast h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(40px, 9.3vw, 270px); line-height: 0.8; letter-spacing: -0.02em; text-align: center; white-space: nowrap; padding: var(--s4) 0 var(--s3); border-bottom: 3px double var(--fg); }
+.mast .lede { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); padding: var(--s4) 0; border-bottom: 1px solid var(--rule); }
+.mast .lede p:first-child { grid-column: 1 / span 4; font-family: var(--f-display); font-size: clamp(28px, 3vw, 44px); line-height: 0.95; }
+.mast .lede p:last-child { grid-column: 6 / span 7; columns: 2 22ch; column-gap: var(--s4); }
+@media (max-width: 899px) { .mast .lede p:first-child, .mast .lede p:last-child { grid-column: 1 / -1; } }
+
+/* Columns */
+.paper { padding: var(--s4) var(--margin) var(--s6); }
+.cols3 { columns: 3; column-gap: var(--s5); column-rule: 1px solid var(--rule); }
+@media (max-width: 1099px) { .cols3 { columns: 2; } }
+@media (max-width: 649px) { .cols3 { columns: 1; } }
+.story { break-inside: avoid; padding-bottom: var(--s5); }
+.story + .story { padding-top: var(--s4); border-top: 1px solid var(--rule); }
+.story .kick { display: flex; justify-content: space-between; color: var(--muted); }
+.story h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(32px, 3vw, 46px); line-height: 0.9; margin-top: var(--s2); }
+.story .by { color: var(--muted); font-size: var(--caption); margin: var(--s1) 0 var(--s3); }
+.story .cover { margin-bottom: var(--s3); border-radius: 2px; }
+.story .body p + p { margin-top: var(--s2); text-indent: 1.5em; }
+.story .body p:first-child::first-letter { font-family: var(--f-display); float: left; font-size: 3.6em; line-height: 0.8; padding: 4px 6px 0 0; }
+.story .acts { display: flex; gap: var(--s4); margin-top: var(--s3); }
+
+/* Feature: spans the page */
+.feature { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); padding: var(--s5) 0; border-top: 3px double var(--fg); border-bottom: 1px solid var(--rule); margin-bottom: var(--s5); }
+.feature .cover { grid-column: 1 / span 6; }
+.feature .txt { grid-column: 8 / span 5; display: flex; flex-direction: column; }
+.feature .kick { color: var(--muted); }
+.feature h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(48px, 6vw, 104px); line-height: 0.85; margin-top: var(--s3); }
+.feature .by { color: var(--muted); font-size: var(--caption); margin: var(--s2) 0 var(--s4); }
+.feature .body { max-width: 60ch; font-size: 17px; }
+.feature .body p + p { margin-top: var(--s3); }
+.feature .acts { display: flex; gap: var(--s4); margin-top: var(--s4); }
+@media (max-width: 899px) { .feature .cover, .feature .txt { grid-column: 1 / -1; } .feature .txt { margin-top: var(--s3); } }
+
+.statement { text-align: center; border-top: 3px double var(--fg); }

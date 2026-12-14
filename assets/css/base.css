@@ -1,0 +1,64 @@
+/* Shared by all three iterations: fonts, reset, motion, accessibility. */
+
+@font-face { font-family: "Nyght Serif"; src: url("../fonts/NyghtSerif-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Nyght Serif"; src: url("../fonts/NyghtSerif-RegularItalic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Nyght Serif"; src: url("../fonts/NyghtSerif-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Brassia"; src: url("../fonts/Brassia-Regular.woff2") format("woff2"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Prociono"; src: url("../fonts/Prociono-Regular-webfont.woff") format("woff"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Combine"; src: url("../fonts/Combine.otf") format("opentype"); font-weight: 400 500; font-display: swap; }
+
+:root {
+  --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 48px; --s6: 96px; --s7: 160px;
+  --margin: 16px; --gutter: 8px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --display: clamp(64px, 14vw, 200px);
+  --h1: clamp(26px, 2.4vw, 32px);
+  --body: 15px;
+  --caption: 13px;
+  --label: 10px;
+}
+@media (min-width: 900px) { :root { --margin: 24px; --gutter: 16px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-size: var(--body); line-height: 1.5; transition: background-color 400ms var(--ease), color 400ms var(--ease); }
+h1, h2, h3, h4, p, figure, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { opacity: 0.6; }
+:focus-visible { outline: 1px solid var(--fg); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.label { font-size: var(--label); letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.4; }
+.muted { color: var(--muted); }
+
+/* Images: fixed ratio, neutral placeholder, reveal */
+.cover { position: relative; overflow: hidden; background: var(--surface); aspect-ratio: 1 / 1; }
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Motion (all of it is switched off under prefers-reduced-motion below) */
+.js [data-reveal] { opacity: 0; filter: blur(8px); transform: translateY(8px); transition: opacity 600ms var(--ease), filter 600ms var(--ease), transform 600ms var(--ease); transition-delay: calc(var(--i, 0) * 60ms); }
+.js [data-reveal].is-in { opacity: 1; filter: none; transform: none; }
+.js [data-reveal-img] img { opacity: 0; transform: scale(1.03); transition: opacity 800ms var(--ease), transform 800ms var(--ease); }
+.js [data-reveal-img].is-in img { opacity: 1; transform: none; }
+
+/* Progressive bottom-edge blur: 8 layers, blur doubling, each masked */
+.edge-blur { position: fixed; left: 0; right: 0; bottom: 0; height: 300px; pointer-events: none; z-index: 5; }
+.edge-blur > div { position: absolute; inset: 0; }
+.edge-blur > div:nth-child(1) { backdrop-filter: blur(0.08px); -webkit-backdrop-filter: blur(0.08px); mask: linear-gradient(to bottom, transparent 0%, #000 12.5%, #000 25%, transparent 37.5%); }
+.edge-blur > div:nth-child(2) { backdrop-filter: blur(0.16px); -webkit-backdrop-filter: blur(0.16px); mask: linear-gradient(to bottom, transparent 12.5%, #000 25%, #000 37.5%, transparent 50%); }
+.edge-blur > div:nth-child(3) { backdrop-filter: blur(0.31px); -webkit-backdrop-filter: blur(0.31px); mask: linear-gradient(to bottom, transparent 25%, #000 37.5%, #000 50%, transparent 62.5%); }
+.edge-blur > div:nth-child(4) { backdrop-filter: blur(0.63px); -webkit-backdrop-filter: blur(0.63px); mask: linear-gradient(to bottom, transparent 37.5%, #000 50%, #000 62.5%, transparent 75%); }
+.edge-blur > div:nth-child(5) { backdrop-filter: blur(1.25px); -webkit-backdrop-filter: blur(1.25px); mask: linear-gradient(to bottom, transparent 50%, #000 62.5%, #000 75%, transparent 87.5%); }
+.edge-blur > div:nth-child(6) { backdrop-filter: blur(2.5px); -webkit-backdrop-filter: blur(2.5px); mask: linear-gradient(to bottom, transparent 62.5%, #000 75%, #000 87.5%, transparent 100%); }
+.edge-blur > div:nth-child(7) { backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); mask: linear-gradient(to bottom, transparent 75%, #000 87.5%, #000 100%); }
+.edge-blur > div:nth-child(8) { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); mask: linear-gradient(to bottom, transparent 87.5%, #000 100%); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  .js [data-reveal], .js [data-reveal-img] img { opacity: 1 !important; filter: none !important; transform: none !important; }
+  .edge-blur { display: none; }
+}

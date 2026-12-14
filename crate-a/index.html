@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" data-shift="accent" data-default-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 30 from 2026 — Evan Kittle</title>
+<link rel="preload" href="../assets/fonts/Brassia-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/kit.css">
+<link rel="stylesheet" href="style.css">
+<script src="../data/songs.js"></script>
+<script src="../assets/js/site.js"></script>
+</head>
+<body>
+<header class="hdr">
+  <a class="mark" href="index.html">Evan Kittle</a>
+  <nav id="nav" aria-label="Main"></nav>
+  <button class="menu-btn" data-menu-toggle aria-expanded="false">Menu</button>
+</header>
+
+<main>
+  <section class="hero" id="about">
+    <h1 data-reveal>Top 30 from 2026</h1>
+    <p class="k" data-reveal style="--i:1">A year of music, in thirty songs.</p>
+    <p id="about-text" data-reveal style="--i:2"></p>
+  </section>
+
+  <section id="music" aria-label="Songs">
+    <div class="bar"><span>The wall</span><span class="muted">Pull one out</span></div>
+    <div class="wall" id="wall"></div>
+  </section>
+
+  <section class="statement" id="statement" aria-label="Statement"></section>
+</main>
+<footer class="ftr" id="ftr"></footer>
+
+<div class="pull" id="pull" role="dialog" aria-modal="true" aria-label="Song" hidden></div>
+
+<div class="np" id="np" aria-label="Now playing">
+  <div class="frame"><div id="yt"></div></div>
+  <div class="t"><span><span class="badge">Now playing</span></span><span id="np-title"></span><span class="muted" id="np-by"></span></div>
+  <div class="c"><button data-music="prev">Prev</button><button data-music="toggle" id="pp">Pause</button><button data-music="next">Next</button></div>
+</div>
+
+<script>
+(() => {
+  const { songs, esc, pad, bySlug } = Site;
+  Site.fill();
+
+  const wall = document.getElementById("wall");
+  wall.innerHTML = songs.map((s) => `
+    <button class="sleeve" data-open="${s.slug}" aria-label="${esc(s.title)}, ${esc(s.artist)}">
+      <div class="cover" data-reveal-img>${Site.cover(s, { sizes: "(min-width: 1100px) 17vw, (min-width: 600px) 25vw, 33vw" })}</div>
+      <span class="n">${pad(s.n)}</span>
+      <span class="tag">${esc(s.title)}<br>${esc(s.artist)}</span>
+    </button>`).join("");
+
+  const pull = document.getElementById("pull");
+  let cur = null, opener = null;
+  function render(s) {
+    const prev = songs[(s.n - 2 + songs.length) % songs.length], next = songs[s.n % songs.length];
+    pull.innerHTML = `
+      <div class="cover">${Site.cover(s, { sizes: "50vw", eager: true })}</div>
+      <div class="txt">
+        <div class="top label"><span>${pad(s.n)} / ${pad(songs.length)}</span><button data-close>Close</button></div>
+        <h2>${esc(s.title)}</h2>
+        <p class="by">${Site.byline(s)}${s.year ? " · " + s.year : ""}</p>
+        <div class="body">${Site.paragraphs(s)}</div>
+        <div class="acts">
+          ${Site.playBtn(s, "btn")}
+          <a class="btn" href="song.html?s=${s.slug}">Read alone</a>
+          <div class="step"><button data-go="${prev.slug}">← ${esc(prev.title)}</button><button data-go="${next.slug}">${esc(next.title)} →</button></div>
+        </div>
+      </div>`;
+    if (Music.current) Music._emit();
+  }
+  function open(slug, from) {
+    cur = bySlug[slug]; opener = from || opener;
+    render(cur);
+    pull.hidden = false;
+    requestAnimationFrame(() => pull.classList.add("open"));
+    document.documentElement.classList.add("pull-lock");
+    pull.scrollTop = 0;
+    pull.querySelector("[data-close]").focus({ preventScroll: true });
+    history.replaceState(null, "", "#" + slug);
+  }
+  function close() {
+    pull.classList.remove("open");
+    document.documentElement.classList.remove("pull-lock");
+    setTimeout(() => { if (!pull.classList.contains("open")) pull.hidden = true; }, 400);
+    history.replaceState(null, "", location.pathname);
+    opener && opener.focus({ preventScroll: true });
+    cur = null;
+  }
+  wall.addEventListener("click", (e) => { const b = e.target.closest("[data-open]"); if (b) open(b.dataset.open, b); });
+  pull.addEventListener("click", (e) => {
+    if (e.target.closest("[data-close]")) return close();
+    const g = e.target.closest("[data-go]"); if (g) open(g.dataset.go);
+  });
+  addEventListener("keydown", (e) => {
+    if (!cur) return;
+    if (e.key === "Escape") close();
+    if (e.key === "ArrowRight") open(songs[cur.n % songs.length].slug);
+    if (e.key === "ArrowLeft") open(songs[(cur.n - 2 + songs.length) % songs.length].slug);
+  });
+  if (bySlug[location.hash.slice(1)]) open(location.hash.slice(1));
+
+  new IntersectionObserver(([e]) => { document.documentElement.dataset.shift = e.isIntersecting ? "accent" : ""; }, { threshold: 0.35 })
+    .observe(document.getElementById("about"));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 30 from 2026 — Evan Kittle</title>
+<link rel="preload" href="assets/fonts/Combine.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="assets/fonts/NyghtSerif-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/photos/amanda-evans-C3wK1MSXDsc.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/kit.css">
+<link rel="stylesheet" href="style.css">
+<script src="data/songs.js"></script>
+<script src="assets/js/site.js"></script>
+</head>
+<body>
+<header class="hdr">
+  <a class="mark" href="index.html">Evan Kittle</a>
+  <nav id="nav" aria-label="Main"></nav>
+  <button class="menu-btn" data-menu-toggle aria-expanded="false">Menu</button>
+</header>
+
+<main>
+  <section class="hero" id="top" aria-label="Introduction">
+    <picture>
+      <source type="image/webp" srcset="assets/photos/amanda-evans-C3wK1MSXDsc.webp">
+      <img src="assets/photos/amanda-evans-C3wK1MSXDsc.jpg" alt="Green forest smeared sideways by a moving camera" fetchpriority="high">
+    </picture>
+    <div class="t">
+      <h1 data-reveal>Top 30 from 2026</h1>
+    </div>
+  </section>
+
+  <div class="paper">
+      <section class="about" id="about">
+        <span class="label">About</span>
+        <p data-reveal id="about-text"></p>
+      </section>
+      <div class="marquee" aria-hidden="true"><div class="track" id="marquee"></div></div>
+
+      <section id="music" aria-label="Songs">
+        <div class="grid-head"><h2>The list</h2><span class="label muted">Select a cover</span></div>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <section class="statement" id="statement" aria-label="Statement"></section>
+      <footer class="ftr" id="ftr"></footer>
+  </div>
+</main>
+
+<div class="np card" id="np" aria-label="Now playing">
+  <div class="bar label"><span>Now playing <span id="np-n"></span></span><button class="np-close" data-music="stop" aria-label="Close player and stop the song" title="Close"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></button></div>
+  <div class="frame"><div id="yt"></div></div>
+  <div class="t"><span id="np-title"></span><span class="muted" id="np-by"></span></div>
+  <p class="np-alt" id="np-alt" aria-live="polite"></p>
+  <div class="c"><button data-music="prev">Prev</button><button data-music="toggle" id="pp">Pause</button><button data-music="next">Next</button></div>
+</div>
+
+<script>
+(() => {
+  const { songs, esc, pad, bySlug } = Site;
+  Site.fill();
+
+  const grid = document.getElementById("grid");
+  grid.innerHTML = songs.map((s) => `
+    <button class="tile" data-open="${s.slug}" aria-expanded="false">
+      <div class="cover" data-reveal-img>${Site.cover(s, { sizes: "(min-width: 1100px) 25vw, (min-width: 700px) 33vw, 50vw" })}</div>
+      <div class="cap"><span class="n">${pad(s.n)}</span><span>${esc(s.title)}<span class="a">${esc(s.artist)}</span></span></div>
+    </button>`).join("");
+
+  let open = null;
+  function close() {
+    grid.querySelector(".spread")?.remove();
+    grid.querySelectorAll(".tile").forEach((t) => t.setAttribute("aria-expanded", "false"));
+    open = null;
+  }
+  function openSong(slug) {
+    if (open === slug) return close();
+    close(); open = slug;
+    const s = bySlug[slug];
+    const tiles = [...grid.querySelectorAll(".tile")];
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    const idx = tiles.findIndex((t) => t.dataset.open === slug);
+    const row = Math.floor(idx / cols);
+    const after = tiles[Math.min(tiles.length - 1, row * cols + cols - 1)];
+    tiles[idx].setAttribute("aria-expanded", "true");
+    after.insertAdjacentHTML("afterend", `
+      <div class="spread${row % 2 ? " flip" : ""}" role="region" aria-label="${esc(s.title)}">
+        <div class="cover">${Site.cover(s, { sizes: "50vw", eager: true })}</div>
+        <div class="txt">
+          <div class="top"><span class="num" aria-hidden="true">${pad(s.n)}</span><button data-close>Close</button></div>
+          <h3>${esc(s.title)}</h3>
+          <p class="by">${Site.byline(s)}${s.year ? " · " + s.year : ""}</p>
+          <div class="body">${Site.paragraphs(s)}</div>
+          <div class="acts">${Site.playBtn(s, "btn")}<a class="btn" href="song.html?s=${s.slug}">Read alone</a></div>
+        </div>
+      </div>`);
+    grid.querySelector(".spread").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+    if (Music.current) Music._emit();
+  }
+  grid.addEventListener("click", (e) => {
+    if (e.target.closest("[data-close]")) return close();
+    const t = e.target.closest("[data-open]"); if (t) openSong(t.dataset.open);
+  });
+  addEventListener("keydown", (e) => e.key === "Escape" && close());
+
+})();
+</script>
+</body>
+</html>

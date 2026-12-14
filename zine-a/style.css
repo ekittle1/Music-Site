@@ -1,0 +1,51 @@
+/* Zine A — Spreads. One song per full-screen spread, cover and words facing like magazine pages. Sage palette. */
+:root {
+  --bg: #f5f5f0; --fg: #1d2a21; --muted: #5c665e; --rule: rgba(29,42,33,0.16); --surface: #e6d8c3;
+  --accent-bg: #5d866c; --accent-fg: #f5f5f0;
+  --f-display: "Combine", serif; --f-text: "Prociono", Georgia, serif;
+}
+[data-theme="dark"] { --bg: #141c17; --fg: #f5f5f0; --muted: #a3ada5; --rule: rgba(245,245,240,0.16); --surface: #22302a; }
+html { scroll-snap-type: y proximity; }
+body { font-size: 16px; }
+
+.hero { position: relative; height: 100svh; min-height: 520px; color: #fff; overflow: hidden; background: #2b3a2f; scroll-snap-align: start; }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero .t { position: absolute; left: var(--margin); right: var(--margin); bottom: var(--s4); display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); align-items: end; }
+.hero h1 { grid-column: 1 / span 9; font-family: var(--f-display); font-weight: 400; font-size: clamp(56px, 8.4vw, 180px); line-height: 0.82; letter-spacing: -0.02em; }
+.hero p { grid-column: 10 / span 3; font-size: 17px; line-height: 1.35; max-width: 32ch; }
+@media (max-width: 899px) { .hero h1, .hero p { grid-column: 1 / -1; } .hero p { margin-top: var(--s3); } }
+
+.about { min-height: 70svh; display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gutter); align-content: center; padding: var(--s6) var(--margin); scroll-snap-align: start; }
+.about .label { grid-column: 1 / span 2; color: var(--muted); padding-top: 8px; }
+.about p:last-child { grid-column: 3 / span 8; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.2; letter-spacing: -0.02em; }
+@media (max-width: 899px) { .about .label, .about p:last-child { grid-column: 1 / -1; } }
+
+/* Spread */
+.spread { min-height: 100svh; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); scroll-snap-align: start; }
+.spread .page-img { background: var(--surface); display: flex; align-items: center; justify-content: center; padding: clamp(24px, 6vw, 96px); position: relative; }
+.spread .page-img .cover { width: min(100%, calc(100svh - 160px)); }
+.spread .page-img .folio { position: absolute; left: var(--margin); bottom: var(--s3); color: var(--muted); }
+.spread .page-txt { display: flex; flex-direction: column; justify-content: space-between; padding: 80px clamp(16px, 4vw, 64px) var(--s4); }
+.spread:nth-of-type(even) .page-img { order: 2; }
+.spread .num { font-family: var(--f-display); font-size: clamp(96px, 16vw, 260px); line-height: 0.75; color: var(--accent-bg); }
+.spread h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(40px, 4.6vw, 76px); line-height: 0.9; margin-top: var(--s4); }
+.spread .by { color: var(--muted); font-size: var(--caption); margin-top: var(--s2); }
+.spread .body { margin-top: var(--s4); max-width: 60ch; }
+.spread .body p + p { margin-top: var(--s3); }
+.spread .acts { display: flex; gap: var(--s4); margin-top: var(--s4); }
+@media (max-width: 899px) {
+  .spread { grid-template-columns: 1fr; min-height: 0; }
+  .spread:nth-of-type(even) .page-img { order: 0; }
+  .spread .page-img .cover { width: 100%; }
+  .spread .page-txt { padding: var(--s4) var(--margin) var(--s6); }
+  .spread .num { font-size: 96px; }
+}
+
+/* Contents strip (jump to any spread) */
+.toc { position: fixed; right: var(--margin); top: 50%; transform: translateY(-50%); z-index: 15; display: flex; flex-direction: column; gap: 2px; font-size: var(--label); letter-spacing: 0.05em; }
+.toc a { text-decoration: none; color: var(--muted); padding: 1px 0; text-align: right; }
+.toc a.on { color: var(--fg); }
+.toc a.on::before { content: "\2014 "; }
+@media (max-width: 1099px), (max-height: 700px) { .toc { display: none; } }
+
+.statement { text-align: center; scroll-snap-align: start; }

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" data-default-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Song — Evan Kittle</title>
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../data/songs.js"></script>
+<script src="../assets/js/site.js"></script>
+</head>
+<body>
+<header class="hdr">
+  <a class="mark" href="index.html">Evan Kittle</a>
+  <nav id="nav" aria-label="Main"></nav>
+  <button class="menu-btn" data-menu-toggle aria-expanded="false">Menu</button>
+</header>
+<main id="main"></main>
+<script>
+(() => {
+  const { songs, esc, pad } = Site;
+  document.getElementById("nav").innerHTML = Site.nav("music") + '<button data-theme-toggle>Light / Dark</button>';
+  const slug = new URLSearchParams(location.search).get("s");
+  const s = Site.bySlug[slug] || songs[0];
+  const next = songs[s.n % songs.length];
+  document.title = `${s.title} — Evan Kittle`;
+  document.getElementById("main").innerHTML = `
+    <article class="song-hero">
+      <div class="cover" data-reveal-img>${Site.cover(s, { eager: true })}</div>
+      <div class="side">
+        <p class="label muted">${pad(s.n)} / ${pad(songs.length)}</p>
+        <h1 data-reveal style="margin-top:var(--s3)">${esc(s.title)}</h1>
+        <div class="metarow">
+          <div><span class="label">Artist</span>${esc(s.artist || "—")}</div>
+          <div><span class="label">Album</span>${esc(s.album || "—")}</div>
+          <div><span class="label">Year</span>${s.year}</div>
+          <div><span class="label">List</span>Top 30, 2026</div>
+        </div>
+        <div class="body" data-reveal>${Site.paragraphs(s)}</div>
+        <div class="player">
+          <div class="frame"><div id="yt"><div class="empty">${s.youtube ? `<button data-play="${s.slug}">Play</button>` : `<a href="${Site.ytSearch(s)}" target="_blank" rel="noopener">Find on YouTube</a>`}</div></div></div>
+        </div>
+      </div>
+    </article>
+    <a class="nextlink" href="song.html?s=${next.slug}"><span class="label">Next song</span><span>${esc(next.title)}</span></a>`;
+  Site.observeReveals();
+})();
+</script>
+</body>
+</html>

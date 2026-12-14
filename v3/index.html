@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 30 from 2026 — Evan Kittle</title>
+<meta name="description" content="A year of music in thirty songs, by Evan Kittle.">
+<link rel="preload" href="../assets/fonts/Combine.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="../assets/photos/eugene-golovesov-ukkX1ktEM60.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="style.css">
+<script src="../data/songs.js"></script>
+<script src="../assets/js/site.js"></script>
+</head>
+<body>
+<header class="hdr">
+  <a href="index.html">Evan Kittle</a>
+  <nav id="nav" aria-label="Main"></nav>
+  <button class="menu-btn" data-menu-toggle aria-expanded="false">Menu</button>
+</header>
+
+<main>
+  <section class="hero" aria-label="Introduction">
+    <picture>
+      <source type="image/webp" srcset="../assets/photos/eugene-golovesov-ukkX1ktEM60.webp">
+      <img src="../assets/photos/eugene-golovesov-ukkX1ktEM60.jpg" alt="Pale birch trunks in a blue forest, blurred by a slow shutter" fetchpriority="high">
+    </picture>
+    <p data-reveal>Thirty songs that wormed their way into my head this year, written up one at a time and playable right here. <a href="#music">Start listening</a> or <a href="#about">read about the list</a>.</p>
+  </section>
+
+  <div class="title" aria-hidden="true">Top 30 from 2026</div>
+
+  <div class="paper">
+    <section class="about" id="about">
+      <span class="label">About</span>
+      <p data-reveal id="about-text"></p>
+    </section>
+
+    <section id="music" aria-label="Songs"><h1 class="sr-only">Top 30 from 2026</h1><div id="feed"></div></section>
+
+    <section class="statement" id="statement" aria-label="Statement"></section>
+    <footer class="ftr" id="ftr"></footer>
+  </div>
+</main>
+
+<div class="np" id="np" aria-label="Now playing">
+  <div class="bar label"><span>Now playing</span><span id="np-n"></span></div>
+  <div class="frame"><div id="yt"></div></div>
+  <div class="t"><span id="np-title"></span><span class="muted" id="np-by"></span></div>
+  <div class="c"><button data-music="prev">Prev</button><button data-music="toggle" id="pp">Pause</button><button data-music="next">Next</button></div>
+</div>
+<div class="edge-blur" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+
+<script>
+(() => {
+  const { songs, esc, pad } = Site;
+  document.getElementById("nav").innerHTML = Site.nav() + '<button data-theme-toggle>Light / Dark</button>';
+  document.getElementById("about-text").textContent = SITE.about;
+  document.getElementById("statement").innerHTML = SITE.statement.map((l, i) => `<span data-reveal style="--i:${i}">${esc(l)}</span>`).join("");
+
+  new IntersectionObserver(([e]) => document.documentElement.classList.toggle("past-hero", !e.isIntersecting), { threshold: 0.1 })
+    .observe(document.querySelector(".hero"));
+
+  const layouts = ["a", "b", "c"];
+  document.getElementById("feed").innerHTML = songs.map((s, i) => `
+    <article class="post ${layouts[i % 3]}" id="${s.slug}">
+      <div class="cover" data-reveal-img>${Site.cover(s, { sizes: "(min-width: 900px) 58vw, 100vw" })}</div>
+      <div class="txt">
+        <div class="num" aria-hidden="true">${pad(s.n)}</div>
+        <h2 data-reveal>${esc(s.title)}</h2>
+        <p class="by" data-reveal style="--i:1">${Site.byline(s)}${s.year ? " · " + s.year : ""}</p>
+        <div class="body" data-reveal style="--i:2">${Site.paragraphs(s)}</div>
+        <div class="act">
+          ${s.youtube ? `<button data-play="${s.slug}" aria-pressed="false">Play</button>` : `<a href="${Site.ytSearch(s)}" target="_blank" rel="noopener">Find on YouTube</a>`}
+          <a href="song.html?s=${s.slug}">Read alone</a>
+        </div>
+      </div>
+    </article>`).join("");
+
+  document.addEventListener("music", ({ detail: { song, playing } }) => {
+    if (!song) return;
+    document.getElementById("np").classList.toggle("on", !!song.youtube);
+    document.getElementById("np-n").textContent = `${pad(song.n)} / ${pad(songs.length)}`;
+    document.getElementById("np-title").textContent = song.title;
+    document.getElementById("np-by").textContent = song.artist;
+    document.getElementById("pp").textContent = playing ? "Pause" : "Play";
+  });
+
+  const c = SITE.contact || {};
+  document.getElementById("ftr").innerHTML = `
+    <div class="cols">
+      <div><span class="label">Based</span><span>${esc(SITE.place)}</span></div>
+      <div>${c.email ? `<span class="label">Write</span><a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ""}</div>
+      <div>${c.instagram ? `<span class="label">Follow</span><a href="https://instagram.com/${esc(c.instagram)}">Instagram</a>` : ""}</div>
+      <div><span>&copy;${SITE.year}</span></div>
+    </div>
+    <div class="word" aria-hidden="true">Evan Kittle</div>`;
+})();
+</script>
+</body>
+</html>
