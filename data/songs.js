@@ -225,7 +225,7 @@ window.SONGS = [
     cover: "theia",
     youtube: "4r3Wgsk3C1g",
     text: [
-      "What can I say about King Gizz. I had to keep myself to one studio and one live recording or it would get too hard to put anything else on this list. Appearing initially on their album foraying into electronic music, this live acoustic rendition of Theia is a perfect example of why I love this band. Impactful, imperfect, inventive, and improvisational.",
+      "What can I say about King Gizz. I had to keep myself to one studio and one live recording or it would get too hard to put anything else on this list. Appearing initially on their album foraying into electronic music, this live acoustic rendition of Theia is a perfect example of why I love this band. They are impactful, imperfect, inventive, and undoubtedly improvisational.",
       "This track seats you in the beginnings of Earth, moving gently through space. Just as you’re cocooned by the stars around you, you jet forward into a nebulous improv jam session, giving us teases of some of their other tracks like “Iron Lung” and “The Land Before Timeland”.",
     ],
   },
