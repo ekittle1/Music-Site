@@ -90,3 +90,4 @@ body { font-size: var(--body); font-weight: 500; }
 
 /* Cover captions (title + artist) a step larger */
 .tile .cap { font-size: 17px; line-height: 1.3; }
+.grid-head h2 .aside { font-size: 0.5em; color: var(--muted); }
