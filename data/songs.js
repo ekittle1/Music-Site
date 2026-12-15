@@ -44,7 +44,7 @@ window.SONGS = [
     cover: "still-cold",
     youtube: "7gS9p_hZ4o0",
     text: [
-      "Improvement Movement has been hit or miss for me, but when the song hits, it hits! This melancholy sip and slide of a song is both beautiful and haunting. The chord changes tug at your chest, leaving you waiting for resolve, only finding it when you least expect it.",
+      "Improvement Movement has been hit or miss for me, but when the song hits, it hits! This melancholy slip and slide of a song is both beautiful and haunting. The chord changes tug at your chest, leaving you waiting for resolve, only finding it when you least expect it.",
     ],
   },
   {
