@@ -24,7 +24,7 @@ window.SITE = {
   place: "Berkeley, CA",
   year: 2026,
   about:
-    "These are the songs that wormed their way into my head over the past year. Whether they surprised, excited, or just straight up baffled me, these 30 songs have been the backbone of my 2026. Happy Holidays, and I love each and everyone of you seeing this page!",
+    "These are the songs that wormed their way into my head over the past year. Whether they surprised, excited, or just straight up baffled me, these 30 songs have been the backbone of my 2026. Feel free to listen around and see what I thought of these songs too. Happy Holidays, and I love each and everyone of you seeing this page!",
   statement: ["Listen closely.", "Listen loudly.", "Listen again."],
   nav: { about: true, music: true, photography: false, clay: false },
   contact: {
